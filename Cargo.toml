@@ -1,0 +1,39 @@
+[package]
+name = "notra-ui-rune"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Notra UI components for Rune"
+publish = false
+
+[lib]
+name = "notra_ui"
+
+[dependencies]
+# Rune is pre-release: one `dev` rev (2026-12-11) for every Rune crate and every patch below.
+# An app that uses this crate pins the same rev and repeats the patch table.
+rune = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+# Unstyled behaviour (roles, keyboard, focus, dismissal) that the components draw Notra on top of.
+rune-headless = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+
+[features]
+# Headless flags (--snap, --tree, --script) in release builds of the gallery; debug builds always have them.
+tooling = ["rune/tooling"]
+
+# Rune's root [patch.crates-io] at the same rev; a dependency's patches don't reach this workspace.
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+winit = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+parley_engine = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 16
+incremental = true

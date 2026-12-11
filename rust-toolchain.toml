@@ -1,0 +1,4 @@
+# Rune's own rust-toolchain.toml names 1.99.1 at the pinned rev; anything newer builds it.
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt"]
