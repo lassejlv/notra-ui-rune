@@ -503,6 +503,7 @@ fn round_button(t: &Theme, side: f32, content: El) -> El {
         .child(content)
 }
 
+#[must_use]
 pub struct EmojiPicker {
     key: String,
     state: EmojiPickerState,
@@ -955,6 +956,7 @@ fn picker_surface(t: &Theme, content: El) -> El {
 }
 
 /// An [`EmojiPicker`] in a popover that opens from a trigger.
+#[must_use]
 pub struct EmojiPickerPopover {
     picker: EmojiPicker,
     trigger: Option<El>,
@@ -1032,6 +1034,7 @@ pub enum EmojiPickerStage {
 
 /// A pill of quick reactions that opens from a trigger. Its last button turns the pill into the
 /// full picker.
+#[must_use]
 pub struct EmojiPickerReactions {
     key: String,
     reactions: Vec<(String, String)>,
@@ -1193,6 +1196,7 @@ impl EmojiPickerReactions {
 }
 
 /// A reaction under a message: an emoji and how many people chose it.
+#[must_use]
 pub struct EmojiPickerChip {
     emoji: String,
     count: u32,
@@ -1307,6 +1311,7 @@ fn pin_field<F: for<'a> Fn(StateAccess<'a>) -> (&'a mut TextEdit, &'a mut EmojiP
 /// The list is one half; the field's handlers are the other. Call
 /// [`EmojiPickerSuggestions::handle_key`] from the field's `on_key` and
 /// [`EmojiPickerSuggestions::handle_change`] from its `on_change`.
+#[must_use]
 pub struct EmojiPickerSuggestions {
     key: String,
     anchor: String,

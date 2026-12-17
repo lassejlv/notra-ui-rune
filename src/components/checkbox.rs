@@ -4,8 +4,7 @@
 use rune::{Anim, Color, Cursor, El, Shape, Transition, Tx, canvas, col, el, row, text};
 use rune_headless::{self as headless, Acts};
 
-use super::button::out_spring;
-use crate::theme::{Surface, Theme, css, ease, medium, shadow};
+use crate::theme::{Surface, Theme, css, ease, medium, out_spring, shadow};
 
 /// The outline of a [`Checkbox`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -18,6 +17,7 @@ pub enum CheckboxShape {
 }
 
 /// A checkbox. The app owns the state: pass `checked` and flip it in `on_toggle`.
+#[must_use]
 pub struct Checkbox {
     checked: bool,
     indeterminate: bool,

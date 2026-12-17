@@ -66,6 +66,7 @@ type ToastButton = Box<dyn FnOnce(&Theme) -> El>;
 type ToastHook = Box<dyn FnOnce(headless::Toast) -> headless::Toast>;
 type ToastRegionHook = Box<dyn FnOnce(headless::ToastRegion) -> headless::ToastRegion>;
 
+#[must_use]
 pub struct Toast {
     key: String,
     title: String,
@@ -328,6 +329,7 @@ impl Toast {
 
 /// The landmark the toasts stack in, pinned to a corner of the window. Push what `build`
 /// returns into the overlay layer.
+#[must_use]
 pub struct ToastRegion {
     toasts: Vec<El>,
     position: ToastPosition,

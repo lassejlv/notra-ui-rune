@@ -79,6 +79,7 @@ pub(crate) fn badge_neutral(t: &Theme) -> Color {
     if t.dark { t.c.foreground.alpha(0.1) } else { t.c.secondary }
 }
 
+#[must_use]
 pub struct Badge {
     label: String,
     variant: BadgeVariant,

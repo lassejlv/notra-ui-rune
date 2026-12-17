@@ -3,8 +3,7 @@
 use rune::{Color, El, KeyEvent, Shadow, TextEdit, Tx, row};
 use rune_headless::{self as headless, EditActs};
 
-use super::button::out_spring;
-use crate::theme::{Finish, Theme, css, ease};
+use crate::theme::{Finish, Theme, css, ease, out_spring};
 
 /// Field heights. They match the Button sizes of the same name.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -156,6 +155,7 @@ macro_rules! field_builder_methods {
 }
 pub(crate) use field_builder_methods;
 
+#[must_use]
 pub struct Input {
     edit: TextEdit,
     placeholder: String,

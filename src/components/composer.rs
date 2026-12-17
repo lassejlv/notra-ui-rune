@@ -233,6 +233,7 @@ fn spinner(size: f32, color: Color) -> El {
     icon(&icons::LOADER, size).color(color).looping(LoopSpec::rotation(1.0)).a11y_hidden()
 }
 
+#[must_use]
 pub struct Composer {
     edit: TextEdit,
     state: ComposerState,
@@ -958,6 +959,7 @@ fn button_motion() -> rune::Anim {
 /// ([`ComposerAddToChat::on_select`]); while the app passes that text back
 /// ([`ComposerAddToChat::selected`]) an "Add to chat" button floats above the content, and
 /// pressing it hands the text to [`ComposerAddToChat::on_add`].
+#[must_use]
 pub struct ComposerAddToChat {
     content: El,
     selected: Option<String>,

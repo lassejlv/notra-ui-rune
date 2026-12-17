@@ -28,6 +28,7 @@ pub enum MarketingButtonSize {
     Lg,
 }
 
+#[must_use]
 pub struct MarketingButton {
     label: String,
     variant: MarketingButtonVariant,

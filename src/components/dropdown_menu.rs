@@ -302,6 +302,7 @@ enum Entry {
 ///     .on_choose(|_: &mut App, id: &str| println!("chose {id}"))
 ///     .build(&t, &mut layer);
 /// ```
+#[must_use]
 pub struct DropdownMenu {
     key: String,
     label: Option<String>,

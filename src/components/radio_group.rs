@@ -4,9 +4,8 @@
 use rune::{Color, Cursor, El, Tx, col, el, row, text};
 use rune_headless as headless;
 
-use super::button::out_spring;
 use super::checkbox::{choice_box, choice_box_plain, choice_text};
-use crate::theme::{Finish, Theme, black, css, ease, inset, medium, mix, shadow, white};
+use crate::theme::{Finish, Theme, black, css, ease, inset, medium, mix, out_spring, shadow, white};
 
 /// How a [`RadioGroup`] lays its options out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -49,6 +48,7 @@ type Wire = Box<dyn FnOnce(headless::RadioGroup) -> headless::RadioGroup>;
 
 /// A group of radios. The app owns the choice: pass the selected id and store the new one in
 /// `on_select`.
+#[must_use]
 pub struct RadioGroup {
     key: String,
     label: Option<String>,

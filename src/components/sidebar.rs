@@ -181,6 +181,7 @@ type ResizeWire = Box<dyn FnOnce(El, f32) -> El>;
 ///     .on_resize(|s: &mut App, width| s.width = width)
 ///     .build(&t, &mut layer);
 /// ```
+#[must_use]
 pub struct Sidebar<'a> {
     key: String,
     width: f32,

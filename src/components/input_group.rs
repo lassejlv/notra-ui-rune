@@ -18,6 +18,7 @@ enum Addon {
     Custom(El),
 }
 
+#[must_use]
 pub struct InputGroup {
     edit: TextEdit,
     placeholder: String,
@@ -217,5 +218,77 @@ impl InputGroup {
             None => shell.w_full(),
         };
         headless::TextField::textbox_container(field_surface(t, shell, look))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rune::{Cx, El, Env, Runtime, TextEdit, col};
+
+    use crate::{InputGroup, Theme};
+
+    struct App {
+        slug: TextEdit,
+        cleared: usize,
+        note: TextEdit,
+        sent: usize,
+    }
+
+    fn view(s: &App, _: &mut Cx<App>) -> El {
+        let t = Theme::notra(false);
+        let clear = InputGroup::button("Clear").on_press(|s: &mut App| {
+            s.slug.text.clear();
+            s.cleared += 1;
+        });
+        let send = InputGroup::button("Send").on_press(|s: &mut App| s.sent += 1);
+        col()
+            .padding(20.0)
+            .w_full()
+            .gap(16.0)
+            .child(
+                InputGroup::new(&s.slug)
+                    .label("Workspace URL")
+                    .leading_text("https://")
+                    .trailing(clear.build(&t).key("clear"))
+                    .on_edit(|s: &mut App| &mut s.slug)
+                    .build(&t)
+                    .key("url"),
+            )
+            .child(
+                InputGroup::area(&s.note)
+                    .label("Note")
+                    .footer(send.build(&t).key("send"))
+                    .on_edit(|s: &mut App| &mut s.note)
+                    .build(&t)
+                    .key("note"),
+            )
+    }
+
+    #[test]
+    fn addons_and_footer_actions_work_alongside_editing() {
+        let app = App { slug: TextEdit::new(""), cleared: 0, note: TextEdit::new(""), sent: 0 };
+        let mut rt = Runtime::new(app, view, (420.0, 260.0), Env::new(false, 2.0));
+        rt.frame(0.0);
+
+        let (x, y) = rt.find("url").expect("the input group is drawn");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+        rt.paste("acme");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.slug.text, "acme");
+
+        let (bx, by) = rt.find("clear").expect("trailing button is drawn");
+        rt.pointer_down(bx, by);
+        rt.pointer_up(bx, by);
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.cleared, 1);
+        assert_eq!(rt.state.slug.text, "");
+
+        let (sx, sy) = rt.find("send").expect("footer button is drawn");
+        rt.pointer_down(sx, sy);
+        rt.pointer_up(sx, sy);
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.sent, 1);
     }
 }

@@ -91,6 +91,7 @@ fn dot_motion(dot: &Dot, variant: AgentSpinnerVariant) -> DotMotion {
     }
 }
 
+#[must_use]
 pub struct AgentSpinner {
     variant: AgentSpinnerVariant,
     active: bool,

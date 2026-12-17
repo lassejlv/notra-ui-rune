@@ -1,23 +1,11 @@
 //! Button: Notra's Depth button, with primary, outline, secondary, ghost, destructive and link
 //! variants, a loading state and a progress fill.
 
-use rune::{Anim, AnimExt, Beat, Easing, El, Icon, Sequence, Spring, Transition, Tx, TxHandler, el, icon, row, text};
+use rune::{Anim, AnimExt, Beat, Easing, El, Icon, Sequence, Transition, Tx, TxHandler, el, icon, row, text};
 use rune_headless::{self as headless, Acts};
 
 use super::kbd::{Kbd, KbdTone};
-use crate::theme::{Surface, Theme, css, ease, medium};
-
-/// The spring closest to a CSS transition of `ms` milliseconds on Notra's ease-out curve
-/// (`cubic-bezier(0.23, 1, 0.32, 1)`). Rune moves a state's colours (fill, border, shadow,
-/// gradient) on springs only, so this stands in where Notra's CSS eases a colour.
-pub(crate) fn out_spring(ms: f32) -> Spring {
-    Spring::new(ms / 1000.0 * 0.52, 0.0)
-}
-
-/// As [`out_spring`], for the default curve `cubic-bezier(0.4, 0, 0.2, 1)`.
-pub(crate) fn in_out_spring(ms: f32) -> Spring {
-    Spring::new(ms / 1000.0 * 1.22, 0.0)
-}
+use crate::theme::{Surface, Theme, css, ease, medium, out_spring};
 
 // Notra's loading swap, per label size. The label leaves upward by 0.45 em while it fades
 // (`button-swap-out`, 150 ms), and each dot hops 0.3 em once a second (`button-dot`).
@@ -80,6 +68,7 @@ impl ButtonSize {
     }
 }
 
+#[must_use]
 pub struct Button {
     label: String,
     variant: ButtonVariant,

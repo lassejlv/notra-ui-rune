@@ -85,6 +85,7 @@ pub fn package_command_convert(command: &str, manager: PackageCommandManager) ->
 }
 
 /// An install command shown for one package manager at a time.
+#[must_use]
 pub struct PackageCommand {
     key: String,
     command: String,

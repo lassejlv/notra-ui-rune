@@ -4,8 +4,7 @@
 use rune::{Cursor, El, GridTrack, Spring, Tx, el, row, text};
 use rune_headless as headless;
 
-use super::button::in_out_spring;
-use crate::theme::{Theme, black, css, ease, shadow};
+use crate::theme::{Theme, black, css, ease, in_out_spring, shadow};
 
 /// How large a [`SegmentedControl`] draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -21,6 +20,7 @@ type Wire = Box<dyn FnOnce(headless::Segmented) -> headless::Segmented>;
 
 /// A segmented control. The app owns the value: pass the active id and store the new one in
 /// `on_select`.
+#[must_use]
 pub struct SegmentedControl {
     key: String,
     label: Option<String>,

@@ -64,6 +64,7 @@ type SelectHandler = Rc<dyn Fn(StateAccess<'_>, usize, &mut Tx)>;
 ///         .build(t, layer)
 /// }
 /// ```
+#[must_use]
 pub struct ChatMinimap {
     key: String,
     turns: Vec<ChatMinimapTurn>,

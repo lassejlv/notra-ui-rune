@@ -50,6 +50,7 @@ impl MetricPanelItem {
 }
 
 /// Totals over a chart.
+#[must_use]
 pub struct MetricPanel {
     key: String,
     label: String,

@@ -5,9 +5,9 @@ use std::rc::Rc;
 use rune::{Color, El, Icon, TextEdit, Transition, Tx, TxHandler, el, icon, row};
 use rune_headless::{self as headless, EditActs};
 
-use super::button::{Button, ButtonSize, out_spring};
+use super::button::{Button, ButtonSize};
 use super::textarea::Textarea;
-use crate::theme::{Theme, black, css, ease, shadow};
+use crate::theme::{Theme, black, css, ease, out_spring, shadow};
 
 /// How the person feels, from worst to best.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -98,6 +98,7 @@ face!(
 
 type Pick = Box<dyn Fn(Option<FeedbackSentiment>) -> TxHandler>;
 
+#[must_use]
 pub struct Feedback {
     edit: TextEdit,
     sentiment: Option<FeedbackSentiment>,

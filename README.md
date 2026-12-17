@@ -54,7 +54,7 @@ Components that open above the page take the layer: `.build(&t, &mut layer)`.
 
 ## Components
 
-All 38 core components of Notra UI:
+All 39 core components of Notra UI:
 
 | Group | Components |
 | --- | --- |

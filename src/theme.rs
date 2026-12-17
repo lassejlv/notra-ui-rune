@@ -12,6 +12,18 @@ pub const fn css(ms: f32, easing: Easing) -> Anim {
     Curve::tween_proportional(ms / 1000.0, easing)
 }
 
+/// The spring closest to a CSS transition of `ms` milliseconds on Notra's ease-out curve
+/// (`cubic-bezier(0.23, 1, 0.32, 1)`). Rune moves a state's colours (fill, border, shadow,
+/// gradient) on springs only, so this stands in where Notra's CSS eases a colour.
+pub(crate) fn out_spring(ms: f32) -> Spring {
+    Spring::new(ms / 1000.0 * 0.52, 0.0)
+}
+
+/// As [`out_spring`], for the default curve `cubic-bezier(0.4, 0, 0.2, 1)`.
+pub(crate) fn in_out_spring(ms: f32) -> Spring {
+    Spring::new(ms / 1000.0 * 1.22, 0.0)
+}
+
 /// The easing curves Notra's styles use.
 pub mod ease {
     use rune::Easing;
@@ -545,5 +557,45 @@ impl Theme {
     /// The selection colour inside text fields.
     pub fn selection(&self) -> Color {
         self.c.primary.alpha(if self.dark { 0.4 } else { 0.25 })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rune::Color;
+
+    use super::{Finish, Theme, mix};
+
+    #[test]
+    fn theme_presets_and_overrides_preserve_invariants() {
+        let notra_light = Theme::notra(false);
+        let notra_dark = Theme::notra(true);
+        assert!(!notra_light.dark);
+        assert!(notra_dark.dark);
+        assert_eq!(notra_light.finish, Finish::Depth);
+        assert_eq!(notra_dark.finish, Finish::Depth);
+
+        let neutral = Theme::neutral(true);
+        assert_eq!(neutral.finish, Finish::Flat);
+        assert_eq!(notra_light.flat().finish, Finish::Flat);
+
+        let brand = super::h("#2563eb");
+        let on_brand = Color::WHITE;
+        let custom = Theme::neutral(false).with_primary(brand, on_brand);
+        assert_eq!(custom.c.primary, brand);
+        assert_eq!(custom.c.primary_foreground, on_brand);
+        assert_eq!(custom.c.ring, brand);
+    }
+
+    #[test]
+    fn mix_interpolates_endpoints_and_midpoint() {
+        let near = |a: Color, b: Color| {
+            (a.r - b.r).abs() < 1e-4 && (a.g - b.g).abs() < 1e-4 && (a.b - b.b).abs() < 1e-4 && (a.a - b.a).abs() < 1e-4
+        };
+        assert!(near(mix(Color::BLACK, Color::WHITE, 0.0), Color::BLACK));
+        assert!(near(mix(Color::BLACK, Color::WHITE, 1.0), Color::WHITE));
+        let mid = mix(Color::BLACK, Color::WHITE, 0.5);
+        assert!(mid.r > 0.0 && mid.r < 1.0);
+        assert!((mid.r - mid.g).abs() < 1e-4 && (mid.g - mid.b).abs() < 1e-4);
     }
 }

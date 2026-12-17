@@ -303,6 +303,7 @@ pub(crate) fn tooltip_on_hover(
 /// Pass [`Tooltip::open`] to decide yourself when it shows (after a delay, say): the surface
 /// then mounts and unmounts with Notra's scale-and-drift transition, and
 /// [`Tooltip::on_hover`] reports the pointer and keyboard focus.
+#[must_use]
 pub struct Tooltip {
     key: String,
     label: String,
@@ -448,6 +449,7 @@ type ActiveHandler = Rc<dyn Fn(StateAccess<'_>, Option<&str>, &mut Tx)>;
 ///     .build(&t, &mut layer);
 /// let toolbar = row().gap(2.0).children(buttons);
 /// ```
+#[must_use]
 pub struct TooltipGroup {
     key: String,
     side: TooltipSide,

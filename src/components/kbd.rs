@@ -131,6 +131,7 @@ fn tokenize(keys: &str) -> (Vec<(Token, bool)>, String) {
     (tokens, spoken.join(" "))
 }
 
+#[must_use]
 pub struct Kbd {
     keys: String,
     size: KbdSize,

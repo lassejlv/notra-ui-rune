@@ -46,6 +46,7 @@ fn duotone_transition(side: TooltipSide) -> Transition {
     Transition::offset(dx, dy).combined(Transition::opacity())
 }
 
+#[must_use]
 pub struct DuotoneTooltip {
     key: String,
     title: String,

@@ -78,6 +78,7 @@ impl SelectOption {
 ///     .on_choose(|s: &mut App, id: &str| s.frequency = id.to_owned())
 ///     .build(&t, &mut layer);
 /// ```
+#[must_use]
 pub struct Select {
     key: String,
     label: Option<String>,

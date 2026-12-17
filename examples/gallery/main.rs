@@ -11,8 +11,8 @@
 
 mod frame;
 
-use notra_ui::{Theme, medium};
-use rune::{AppSpec, Cx, El, ScrollSpec, col, row, text};
+use notra_ui::{Button, ButtonSize, ButtonVariant, InputGroup, InputSize, Theme, icons, medium};
+use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, col, row, text};
 
 /// A named state for headless renders: `--scene NAME` runs it on the initial state.
 pub type Scene = (&'static str, fn(&mut State));
@@ -28,6 +28,8 @@ macro_rules! gallery {
         pub struct State {
             pub page: &'static str,
             pub neutral: bool,
+            pub dark_override: Option<bool>,
+            pub filter: TextEdit,
             $(pub $m: pages::$m::Demo,)*
         }
 
@@ -117,18 +119,23 @@ fn init() -> State {
 }
 
 fn view(s: &State, cx: &mut Cx<State>) -> El {
-    let dark = cx.system_dark();
+    let dark = s.dark_override.unwrap_or_else(|| cx.system_dark());
     let t = if s.neutral { Theme::neutral(dark) } else { Theme::notra(dark) };
     let mut layer = Vec::new();
 
-    let mut nav = col().key("nav").w(188.0).gap(1.0).padding(10.0);
+    let query = s.filter.text.trim().to_lowercase();
+    let mut nav = col().key("nav").w(188.0).gap(1.0).px(10.0).py(6.0);
     for &p in PAGES {
+        let label = title(p);
+        if !query.is_empty() && !p.contains(&query) && !label.to_lowercase().contains(&query) {
+            continue;
+        }
         let on = s.page == p;
         nav = nav.child(
             row()
                 .key(format!("nav-{p}"))
                 .role("button")
-                .label(title(p))
+                .label(label.clone())
                 .focusable(true)
                 .w_full()
                 .h(28.0)
@@ -139,13 +146,49 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .hover_fill(t.c.sidebar_accent)
                 .on_press(go(p))
                 .child(
-                    text(title(p))
+                    text(label)
                         .font(if on { medium(t.ty.compact) } else { t.ty.compact })
                         .color(if on { t.c.sidebar_foreground } else { t.c.muted_foreground })
                         .a11y_hidden(),
                 ),
         );
     }
+    let search = col().w(188.0).px(10.0).pt(8.0).pb(4.0).child(
+        InputGroup::new(&s.filter)
+            .size(InputSize::Sm)
+            .placeholder("Filter…")
+            .label("Filter components")
+            .leading_icon(&icons::SEARCH)
+            .on_edit(|s: &mut State| &mut s.filter)
+            .build(&t)
+            .key("gallery-filter"),
+    );
+    let controls = row()
+        .key("gallery-controls")
+        .w(188.0)
+        .gap(6.0)
+        .padding(10.0)
+        .border_sides([1.0, 0.0, 0.0, 0.0], t.c.sidebar_border)
+        .child(
+            Button::new(if dark { "Dark" } else { "Light" })
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Xs)
+                .full_width()
+                .on_press(move |s: &mut State| s.dark_override = Some(!dark))
+                .build(&t)
+                .key("toggle-appearance")
+                .grow(1.0),
+        )
+        .child(
+            Button::new(if s.neutral { "Neutral" } else { "Notra" })
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Xs)
+                .full_width()
+                .on_press(|s: &mut State| s.neutral = !s.neutral)
+                .build(&t)
+                .key("toggle-palette")
+                .grow(1.0),
+        );
     // On macOS the traffic lights sit over the content: leave them a band at the top of the
     // window, which also drags it. Zero in full screen, on other platforms and in headless renders.
     let lights = cx.titlebar_inset() > 0.0;
@@ -156,7 +199,9 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         .fill(t.c.sidebar)
         .border_sides([0.0, 1.0, 0.0, 0.0], t.c.sidebar_border)
         .child(band("titlebar-space", 40.0))
-        .child(nav.scroll(ScrollSpec { stick_bottom: false }).shrink().min_h(0.0));
+        .child(search)
+        .child(nav.scroll(ScrollSpec { stick_bottom: false }).grow(1.0).shrink().min_h(0.0))
+        .child(controls);
 
     let content = col()
         .key("gallery-content")

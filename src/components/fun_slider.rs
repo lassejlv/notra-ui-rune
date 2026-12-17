@@ -262,6 +262,7 @@ type Wire = Box<dyn FnOnce(El) -> El>;
 
 /// Slide to confirm. The app keeps a [`FunSliderState`] and passes it in; [`FunSlider::bind`]
 /// lets the slider move it and tells the app when the thumb lands.
+#[must_use]
 pub struct FunSlider {
     key: String,
     label: String,

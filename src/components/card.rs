@@ -22,6 +22,7 @@ pub(crate) fn card_panel(t: &Theme, e: El) -> El {
 
 /// A card with its heading on the grey shell and its content on the raised card: one setting,
 /// one integration.
+#[must_use]
 pub struct Card {
     heading: String,
     icon: Option<&'static Icon>,
@@ -127,6 +128,7 @@ pub enum CardModuleVariant {
 
 /// A card for one metric: a short title with an optional hint, a readout and an action on the
 /// shell, and a chart or a list on the raised card.
+#[must_use]
 pub struct CardModule {
     eyebrow: String,
     description: Option<String>,

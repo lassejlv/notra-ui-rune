@@ -126,6 +126,7 @@ fn plain(value: f32) -> String {
 }
 
 /// A slider that snaps to `steps`. The app owns the value; `on_change` reports the new one.
+#[must_use]
 pub struct StepSlider {
     key: String,
     steps: Rc<[f32]>,

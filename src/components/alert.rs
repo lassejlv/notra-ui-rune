@@ -34,6 +34,7 @@ pub(crate) fn alert_chip(t: &Theme, glyph: El, tone: Color, fill: Color) -> El {
     t.corner(el().key("icon").size(24.0, 24.0).center().fill(fill), 8.0).child(glyph.color(tone)).a11y_hidden()
 }
 
+#[must_use]
 pub struct Alert {
     title: Option<String>,
     message: Option<String>,

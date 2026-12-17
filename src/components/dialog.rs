@@ -16,6 +16,7 @@ pub(crate) const DIALOG_EXIT_MS: f32 = 150.0;
 /// dialog in front of it. One stack per window.
 const DIALOG_STACK: &str = "notra-dialog-stack";
 
+#[must_use]
 pub struct Dialog {
     key: String,
     open: bool,

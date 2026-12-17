@@ -356,6 +356,7 @@ impl CopyButton<'_> {
 }
 
 /// A block of source code in Notra's dualtone frame.
+#[must_use]
 pub struct CodeBlock {
     key: String,
     code: String,

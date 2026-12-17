@@ -4,8 +4,7 @@
 use rune::{Cursor, El, GridTrack, Icon, Tx, el, icon, row, text};
 use rune_headless as headless;
 
-use super::button::in_out_spring;
-use crate::theme::{Theme, css, ease, medium};
+use crate::theme::{Theme, css, ease, in_out_spring, medium};
 
 /// Which tabs of an [`IconTabs`] show their icon.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -49,6 +48,7 @@ type Wire = Box<dyn FnOnce(headless::Segmented) -> headless::Segmented>;
 
 /// The tab list. The app owns the active tab and draws its content: pass the active id and
 /// store the new one in `on_select`.
+#[must_use]
 pub struct IconTabs {
     key: String,
     label: Option<String>,

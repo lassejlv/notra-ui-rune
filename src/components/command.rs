@@ -173,6 +173,7 @@ fn item_key(key: &str, id: &str) -> String {
     format!("{key}-item-{id}")
 }
 
+#[must_use]
 pub struct Command {
     key: String,
     state: CommandState,
@@ -509,6 +510,7 @@ impl Command {
 
 /// A [`Command`] palette in a dialog near the top of the window, so the search field stays put
 /// while the results under it grow and shrink.
+#[must_use]
 pub struct CommandDialog {
     command: Command,
     open: bool,

@@ -20,6 +20,7 @@ pub(crate) fn growing(editor: El, line: f32, min: usize, max: usize) -> El {
         .child(editor)
 }
 
+#[must_use]
 pub struct Textarea {
     edit: TextEdit,
     placeholder: String,
@@ -105,5 +106,60 @@ impl Textarea {
         };
         let look = FieldLook { focused: self.edit.focused, invalid: self.invalid, disabled: self.disabled };
         headless::TextField::textbox_container(field_surface(t, shell, look))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rune::{Cx, El, Env, Key, KeyEvent, Mods, Runtime, TextEdit, col};
+
+    use crate::{Textarea, Theme};
+
+    struct App {
+        body: TextEdit,
+        return_submits: bool,
+        submitted: Option<String>,
+    }
+
+    fn view(s: &App, _: &mut Cx<App>) -> El {
+        let t = Theme::notra(false);
+        col().padding(20.0).w_full().child(
+            Textarea::new(&s.body)
+                .placeholder("Write a note")
+                .return_submits(s.return_submits)
+                .on_edit(|s: &mut App| &mut s.body)
+                .on_submit(|s: &mut App, _| s.submitted = Some(s.body.text.clone()))
+                .build(&t)
+                .key("area"),
+        )
+    }
+
+    #[test]
+    fn return_inserts_newline_by_default_and_submits_when_enabled() {
+        let app = App { body: TextEdit::new(""), return_submits: false, submitted: None };
+        let mut rt = Runtime::new(app, view, (360.0, 200.0), Env::new(false, 2.0));
+        rt.frame(0.0);
+        let (x, y) = rt.find("area").expect("the textarea is drawn");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+
+        rt.paste("First");
+        rt.key(KeyEvent { key: Key::Enter, mods: Mods::default() });
+        rt.paste("Second");
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.body.text, "First\nSecond");
+        assert!(rt.state.submitted.is_none());
+
+        let chat = App { body: TextEdit::new("Hello"), return_submits: true, submitted: None };
+        let mut rt = Runtime::new(chat, view, (360.0, 200.0), Env::new(false, 2.0));
+        rt.frame(0.0);
+        let (x, y) = rt.find("area").expect("the textarea is drawn");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+        rt.key(KeyEvent { key: Key::Enter, mods: Mods::default() });
+        rt.frame(1.0 / 60.0);
+        assert_eq!(rt.state.submitted.as_deref(), Some("Hello"));
     }
 }

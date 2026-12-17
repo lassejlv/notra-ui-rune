@@ -122,6 +122,7 @@ const COLOURS: Spring = Spring::new(0.3, 0.0);
 const LABEL_COLOURS: Spring = Spring::new(0.2, 0.0);
 
 /// Progress through a flow. The app owns the current step; `on_change` reports a pressed one.
+#[must_use]
 pub struct Stepper {
     key: String,
     steps: Vec<StepperStep>,

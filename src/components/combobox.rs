@@ -98,6 +98,7 @@ fn pin_edit<F: for<'a> Fn(StateAccess<'a>) -> &'a mut TextEdit + 'static>(f: F) 
     f
 }
 
+#[must_use]
 pub struct Combobox {
     key: String,
     state: ComboboxState,

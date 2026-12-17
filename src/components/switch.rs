@@ -4,9 +4,8 @@
 use rune::{Color, Cursor, El, Tx, el, row};
 use rune_headless::{self as headless, Acts};
 
-use super::button::out_spring;
 use super::checkbox::choice_text;
-use crate::theme::{Finish, Surface, Theme, black, css, ease, inset, mix, shadow};
+use crate::theme::{Finish, Surface, Theme, black, css, ease, inset, mix, out_spring, shadow};
 
 /// How large a [`Switch`] draws.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -29,6 +28,7 @@ impl SwitchSize {
 }
 
 /// A switch. The app owns the state: pass `checked` and flip it in `on_toggle`.
+#[must_use]
 pub struct Switch {
     checked: bool,
     size: SwitchSize,

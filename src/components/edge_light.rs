@@ -46,6 +46,7 @@ const WINDOW: [(f32, f32); 8] =
 /// While `active` is false nothing is drawn. The light fades in over 600 ms when it starts and
 /// out over 500 ms when it stops, and takes three seconds to go round. On dark the lit side also
 /// casts a faint glow a few points into the surface.
+#[must_use]
 pub struct EdgeLight {
     active: bool,
     radius: f32,

@@ -5,6 +5,7 @@ use rune_headless as headless;
 
 use crate::theme::{Theme, medium};
 
+#[must_use]
 pub struct Label {
     text: String,
     glyph: Option<&'static Icon>,
@@ -39,6 +40,7 @@ impl Label {
 }
 
 /// A label, the control it names and an optional description or error, 8 points apart.
+#[must_use]
 pub struct Field {
     label: String,
     control: El,
@@ -87,5 +89,55 @@ impl Field {
             );
         }
         e
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rune::{Cx, El, Env, Runtime, TextEdit, col};
+
+    use crate::{Field, Input, Label, Theme, icons};
+
+    struct App {
+        email: TextEdit,
+        error: Option<String>,
+    }
+
+    fn view(s: &App, _: &mut Cx<App>) -> El {
+        let t = Theme::notra(false);
+        let control = Input::new(&s.email)
+            .label("Email")
+            .invalid(s.error.is_some())
+            .on_edit(|s: &mut App| &mut s.email)
+            .build(&t);
+        let mut field = Field::new("Email", control).description("We only send release notes.");
+        if let Some(err) = &s.error {
+            field = field.error(err.clone());
+        }
+        col()
+            .padding(20.0)
+            .w_full()
+            .gap(12.0)
+            .child(Label::new("Standalone").icon(&icons::MAIL).build(&t))
+            .child(field.build(&t))
+    }
+
+    #[test]
+    fn field_shows_description_and_replaces_it_with_error() {
+        let valid = App { email: TextEdit::new(""), error: None };
+        let mut rt = Runtime::new(valid, view, (360.0, 200.0), Env::new(false, 2.0));
+        rt.frame(0.0);
+        assert!(rt.find("description").is_some(), "description is drawn when valid");
+        assert!(rt.find("error").is_none(), "no error node when valid");
+        let tree = rt.accessibility_json().to_string();
+        assert!(tree.contains("We only send release notes."), "description is accessible: {tree}");
+
+        let invalid = App { email: TextEdit::new("bad"), error: Some("Enter a valid address.".into()) };
+        let mut rt = Runtime::new(invalid, view, (360.0, 200.0), Env::new(false, 2.0));
+        rt.frame(0.0);
+        assert!(rt.find("description").is_none(), "error replaces description");
+        assert!(rt.find("error").is_some(), "error node is drawn");
+        let tree = rt.accessibility_json().to_string();
+        assert!(tree.contains("Enter a valid address."), "error is announced: {tree}");
     }
 }

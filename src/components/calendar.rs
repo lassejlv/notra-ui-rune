@@ -281,6 +281,7 @@ fn focus_key(key: &str, date: CalendarDate) -> String {
 
 /// A month grid. The app keeps a [`CalendarState`] and its own selection; [`Calendar::bind`]
 /// connects the two.
+#[must_use]
 pub struct Calendar {
     key: String,
     state: CalendarState,

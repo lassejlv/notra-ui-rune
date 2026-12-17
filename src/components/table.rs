@@ -180,6 +180,7 @@ impl TableColumn {
 ///     .row([table_text(&t, "INV-1042"), table_text(&t, "$250.00")])
 ///     .build(&t);
 /// ```
+#[must_use]
 pub struct Table {
     label: String,
     columns: Vec<TableColumn>,
@@ -453,6 +454,7 @@ impl<R> RowBuilder<R> {
 ///     .on_sort(|_: &mut App, _column: &str, _next| {})
 ///     .build(&t, &mut layer);
 /// ```
+#[must_use]
 pub struct DataTable<'a, R> {
     key: String,
     rows: &'a [R],
