@@ -20,6 +20,18 @@ type Wire = Box<dyn FnOnce(headless::Segmented) -> headless::Segmented>;
 
 /// A segmented control. The app owns the value: pass the active id and store the new one in
 /// `on_select`.
+/// A pill-shaped control for switching between a small set of views or modes.
+///
+/// ```
+/// use notra_ui::{SegmentedControl, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = SegmentedControl::new("filter")
+///     .option("all", "All")
+///     .option("open", "Open")
+///     .selected("all")
+///     .build(&t);
+/// ```
 #[must_use]
 pub struct SegmentedControl {
     key: String,

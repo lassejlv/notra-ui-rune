@@ -10,20 +10,12 @@ the crate adds Notra's anatomy: the Depth surfaces, squircle corners, sizes, spa
 ## Use it
 
 Rune is pre-release and not on crates.io. This crate pins one commit of Rune's `dev` branch
-(`7415d79`, 2026-12-11). An app that uses it pins the same commit and repeats Rune's patch table,
-because a dependency's `[patch]` doesn't reach the app:
+(`0055418`):
 
 ```toml
 [dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "005541800a84cd0500f839e85770a32425f3f0e0" }
 notra-ui-rune = { git = "https://github.com/lassejlv/notra-ui-rune" }
-
-[patch.crates-io]
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
-winit = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "7415d79504eea87add368bc7c82bbaacaf7ea543" }
 ```
 
 The library is imported as `notra_ui`. Every component is a builder that ends in `.build(&theme)`

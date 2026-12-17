@@ -155,6 +155,16 @@ macro_rules! field_builder_methods {
 }
 pub(crate) use field_builder_methods;
 
+/// A single-line recessed text field sized to align with [`Button`](crate::Button).
+///
+/// ```
+/// use notra_ui::{Input, Theme};
+/// use rune::TextEdit;
+///
+/// let t = Theme::notra(false);
+/// let edit = TextEdit::new("");
+/// let _el = Input::new(&edit).placeholder("Workspace name").build(&t);
+/// ```
 #[must_use]
 pub struct Input {
     edit: TextEdit,

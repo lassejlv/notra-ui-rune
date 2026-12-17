@@ -22,6 +22,15 @@ pub(crate) fn card_panel(t: &Theme, e: El) -> El {
 
 /// A card with its heading on the grey shell and its content on the raised card: one setting,
 /// one integration.
+/// A dualtone card container with heading, body and optional footer.
+///
+/// ```
+/// use notra_ui::{Card, Theme};
+/// use rune::text;
+///
+/// let t = Theme::notra(false);
+/// let _el = Card::new("Summary").child(text("All systems operational.")).build(&t);
+/// ```
 #[must_use]
 pub struct Card {
     heading: String,

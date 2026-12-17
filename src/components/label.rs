@@ -5,6 +5,14 @@ use rune_headless as headless;
 
 use crate::theme::{Theme, medium};
 
+/// A field label with an optional leading icon.
+///
+/// ```
+/// use notra_ui::{Label, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = Label::new("Email").build(&t);
+/// ```
 #[must_use]
 pub struct Label {
     text: String,

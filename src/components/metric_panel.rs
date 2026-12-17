@@ -50,6 +50,16 @@ impl MetricPanelItem {
 }
 
 /// Totals over a chart.
+/// A headline metrics panel that pairs selectable KPI tiles with an optional chart.
+///
+/// ```
+/// use notra_ui::{MetricPanel, MetricPanelItem, MetricPanelTone, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = MetricPanel::new("kpi", "Overview")
+///     .item(MetricPanelItem::new("deploys", "Deployments", "42").delta("+14%", MetricPanelTone::Good))
+///     .build(&t);
+/// ```
 #[must_use]
 pub struct MetricPanel {
     key: String,

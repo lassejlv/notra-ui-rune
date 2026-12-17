@@ -48,6 +48,17 @@ type Wire = Box<dyn FnOnce(headless::RadioGroup) -> headless::RadioGroup>;
 
 /// A group of radios. The app owns the choice: pass the selected id and store the new one in
 /// `on_select`.
+/// A mutually exclusive group of radio options or selectable cards.
+///
+/// ```
+/// use notra_ui::{RadioGroup, RadioGroupItem, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = RadioGroup::new("plan")
+///     .item(RadioGroupItem::new("pro", "Pro"))
+///     .selected(Some("pro"))
+///     .build(&t);
+/// ```
 #[must_use]
 pub struct RadioGroup {
     key: String,

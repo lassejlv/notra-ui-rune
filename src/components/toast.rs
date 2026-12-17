@@ -66,6 +66,14 @@ type ToastButton = Box<dyn FnOnce(&Theme) -> El>;
 type ToastHook = Box<dyn FnOnce(headless::Toast) -> headless::Toast>;
 type ToastRegionHook = Box<dyn FnOnce(headless::ToastRegion) -> headless::ToastRegion>;
 
+/// A single toast notification displayed inside a [`ToastRegion`].
+///
+/// ```
+/// use notra_ui::{Theme, Toast, ToastKind};
+///
+/// let t = Theme::notra(false);
+/// let _el = Toast::new("saved", "Saved").kind(ToastKind::Success).build(&t);
+/// ```
 #[must_use]
 pub struct Toast {
     key: String,

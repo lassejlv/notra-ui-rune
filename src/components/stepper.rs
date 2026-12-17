@@ -122,6 +122,15 @@ const COLOURS: Spring = Spring::new(0.3, 0.0);
 const LABEL_COLOURS: Spring = Spring::new(0.2, 0.0);
 
 /// Progress through a flow. The app owns the current step; `on_change` reports a pressed one.
+/// A multi-step progress indicator with optional step navigation.
+///
+/// ```
+/// use notra_ui::{Stepper, StepperStep, Theme};
+///
+/// let t = Theme::notra(false);
+/// let steps = [StepperStep::new("1", "Connect"), StepperStep::new("2", "Publish")];
+/// let _el = Stepper::new("setup", steps, 0).build(&t);
+/// ```
 #[must_use]
 pub struct Stepper {
     key: String,

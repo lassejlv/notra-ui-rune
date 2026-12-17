@@ -126,6 +126,14 @@ fn plain(value: f32) -> String {
 }
 
 /// A slider that snaps to `steps`. The app owns the value; `on_change` reports the new one.
+/// A discrete slider that snaps to named stops.
+///
+/// ```
+/// use notra_ui::{StepSlider, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = StepSlider::new("quality", &[1.0, 2.0, 3.0], 2.0).build(&t);
+/// ```
 #[must_use]
 pub struct StepSlider {
     key: String,

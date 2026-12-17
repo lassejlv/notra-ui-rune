@@ -28,6 +28,14 @@ pub enum MarketingButtonSize {
     Lg,
 }
 
+/// A pill-shaped call-to-action button for hero and upgrade sections.
+///
+/// ```
+/// use notra_ui::{MarketingButton, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = MarketingButton::new("Get started").build(&t);
+/// ```
 #[must_use]
 pub struct MarketingButton {
     label: String,

@@ -173,6 +173,17 @@ fn item_key(key: &str, id: &str) -> String {
     format!("{key}-item-{id}")
 }
 
+/// A filterable command list, used inline or inside [`CommandDialog`].
+///
+/// ```
+/// use notra_ui::{Command, CommandGroup, CommandItem, CommandState, Theme};
+///
+/// struct App { cmd: CommandState }
+/// let t = Theme::notra(false);
+/// let state = CommandState::default();
+/// let groups = [CommandGroup::new("Actions").item(CommandItem::new("new", "New issue"))];
+/// let _el = Command::new("cmd", &state, groups, |s: &mut App| &mut s.cmd).build(&t);
+/// ```
 #[must_use]
 pub struct Command {
     key: String,

@@ -17,6 +17,14 @@ pub enum CheckboxShape {
 }
 
 /// A checkbox. The app owns the state: pass `checked` and flip it in `on_toggle`.
+/// A form checkbox that animates its check mark in and out.
+///
+/// ```
+/// use notra_ui::{Checkbox, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = Checkbox::new(true).label("Send release notes").build(&t);
+/// ```
 #[must_use]
 pub struct Checkbox {
     checked: bool,

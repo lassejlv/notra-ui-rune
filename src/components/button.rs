@@ -68,6 +68,14 @@ impl ButtonSize {
     }
 }
 
+/// A raised Depth button with primary, outline, secondary, ghost, destructive and link variants.
+///
+/// ```
+/// use notra_ui::{Button, ButtonVariant, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = Button::new("Save").variant(ButtonVariant::Default).build(&t);
+/// ```
 #[must_use]
 pub struct Button {
     label: String,

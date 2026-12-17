@@ -18,6 +18,16 @@ enum Addon {
     Custom(El),
 }
 
+/// A text field with leading/trailing icons, text, keycaps or buttons inside one focus ring.
+///
+/// ```
+/// use notra_ui::{InputGroup, Theme, icons};
+/// use rune::TextEdit;
+///
+/// let t = Theme::notra(false);
+/// let edit = TextEdit::new("");
+/// let _el = InputGroup::new(&edit).leading_icon(&icons::SEARCH).placeholder("Filter…").build(&t);
+/// ```
 #[must_use]
 pub struct InputGroup {
     edit: TextEdit,

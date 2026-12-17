@@ -281,6 +281,15 @@ fn focus_key(key: &str, date: CalendarDate) -> String {
 
 /// A month grid. The app keeps a [`CalendarState`] and its own selection; [`Calendar::bind`]
 /// connects the two.
+/// A month/year date picker calendar.
+///
+/// ```
+/// use notra_ui::{Calendar, CalendarState, Theme};
+///
+/// let t = Theme::notra(false);
+/// let state = CalendarState::new(2026, 12);
+/// let _el = Calendar::new("cal", &state).build(&t);
+/// ```
 #[must_use]
 pub struct Calendar {
     key: String,
@@ -433,6 +442,9 @@ impl Calendar {
                                 }
                                 DatePickerEffect::Selected(date) => picked = Some(date),
                                 DatePickerEffect::Dismiss => st.view = CalendarView::Days,
+                                DatePickerEffect::RangeAnchor(_)
+                                | DatePickerEffect::RangeSelected(_)
+                                | DatePickerEffect::RangeCancelled => {}
                             }
                         }
                     }

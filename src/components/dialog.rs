@@ -16,6 +16,19 @@ pub(crate) const DIALOG_EXIT_MS: f32 = 150.0;
 /// dialog in front of it. One stack per window.
 const DIALOG_STACK: &str = "notra-dialog-stack";
 
+/// A modal dialog rendered into the window overlay layer.
+///
+/// ```
+/// use notra_ui::{Button, Dialog, Theme};
+///
+/// let t = Theme::notra(false);
+/// let mut layer = Vec::new();
+/// Dialog::new("confirm")
+///     .open(true)
+///     .title("Delete project?")
+///     .action(Button::new("Delete").build(&t))
+///     .build(&t, &mut layer);
+/// ```
 #[must_use]
 pub struct Dialog {
     key: String,

@@ -131,6 +131,14 @@ fn tokenize(keys: &str) -> (Vec<(Token, bool)>, String) {
     (tokens, spoken.join(" "))
 }
 
+/// A keyboard shortcut keycap badge.
+///
+/// ```
+/// use notra_ui::{Kbd, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = Kbd::new("⌘K").build(&t);
+/// ```
 #[must_use]
 pub struct Kbd {
     keys: String,

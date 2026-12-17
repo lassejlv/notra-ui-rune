@@ -233,6 +233,16 @@ fn spinner(size: f32, color: Color) -> El {
     icon(&icons::LOADER, size).color(color).looping(LoopSpec::rotation(1.0)).a11y_hidden()
 }
 
+/// A chat composer with send/stop states, tools, attachments and queued prompts.
+///
+/// ```
+/// use notra_ui::{Composer, Theme};
+/// use rune::TextEdit;
+///
+/// let t = Theme::notra(false);
+/// let draft = TextEdit::new("");
+/// let _el = Composer::new(&draft).placeholder("Ask anything…").build(&t);
+/// ```
 #[must_use]
 pub struct Composer {
     edit: TextEdit,

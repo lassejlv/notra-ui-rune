@@ -85,6 +85,14 @@ pub fn package_command_convert(command: &str, manager: PackageCommandManager) ->
 }
 
 /// An install command shown for one package manager at a time.
+/// A package-manager install bar with tabs and a copy button.
+///
+/// ```
+/// use notra_ui::{PackageCommand, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = PackageCommand::new("install", "add notra-ui").build(&t);
+/// ```
 #[must_use]
 pub struct PackageCommand {
     key: String,

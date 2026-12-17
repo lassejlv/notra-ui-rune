@@ -98,6 +98,16 @@ face!(
 
 type Pick = Box<dyn Fn(Option<FeedbackSentiment>) -> TxHandler>;
 
+/// A feedback form with optional sentiment faces and a message box.
+///
+/// ```
+/// use notra_ui::{Feedback, Theme};
+/// use rune::TextEdit;
+///
+/// let t = Theme::notra(false);
+/// let edit = TextEdit::new("");
+/// let _el = Feedback::new(&edit).build(&t);
+/// ```
 #[must_use]
 pub struct Feedback {
     edit: TextEdit,

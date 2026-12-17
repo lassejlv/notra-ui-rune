@@ -91,6 +91,14 @@ fn dot_motion(dot: &Dot, variant: AgentSpinnerVariant) -> DotMotion {
     }
 }
 
+/// An animated status spinner for agent activity.
+///
+/// ```
+/// use notra_ui::{AgentSpinner, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = AgentSpinner::new().active(true).build(&t);
+/// ```
 #[must_use]
 pub struct AgentSpinner {
     variant: AgentSpinnerVariant,

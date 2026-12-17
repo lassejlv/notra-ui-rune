@@ -8,13 +8,16 @@
 
 #![forbid(unsafe_code)]
 
+use std::collections::HashSet;
+
 use notra_ui::{
-    Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, CardModule, Checkbox, Command,
-    CommandDialog, CommandGroup, CommandItem, CommandState, Dialog, DropdownMenuItem, Field, Input, InputGroup,
-    InputSize, MetricPanel, MetricPanelItem, MetricPanelTone, SIDEBAR_WIDTH, SegmentedControl, SegmentedControlSize,
-    Sidebar, SidebarGroup, SidebarIdentity, SidebarItem, Switch, Textarea, Theme, Toast, ToastKind, ToastRegion,
-    ToastStack, card_empty, card_row, icons, medium, metric_panel_area_chart, sidebar_inset, tabular, toast_dismiss,
-    toast_hover, toast_show, toast_tick,
+    AgentSpinner, Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, CardModule,
+    Checkbox, CodeBlock, CodeBlockCopy, Command, CommandDialog, CommandGroup, CommandItem, CommandState, Composer,
+    ComposerState, DataTable, DataTableColumn, Dialog, DropdownMenuItem, Field, Input, InputGroup, InputSize,
+    MetricPanel, MetricPanelItem, MetricPanelTone, SIDEBAR_WIDTH, SegmentedControl, SegmentedControlSize, Shimmer,
+    Sidebar, SidebarGroup, SidebarIdentity, SidebarItem, Switch, TableSortDir, TableWidth, Textarea, Theme, Toast,
+    ToastKind, ToastRegion, ToastStack, card_empty, card_row, icons, medium, metric_panel_area_chart, sidebar_inset,
+    tabular, toast_dismiss, toast_hover, toast_show, toast_tick,
 };
 use rune::{AppSpec, Cx, El, KeyEvent, ScrollSpec, TextEdit, Tx, col, row, text};
 
@@ -70,6 +73,21 @@ struct Issue {
 }
 
 #[derive(Clone)]
+struct Release {
+    id: &'static str,
+    version: &'static str,
+    environment: &'static str,
+    status: &'static str,
+    duration: &'static str,
+}
+
+#[derive(Clone)]
+struct Message {
+    role: &'static str,
+    body: String,
+}
+
+#[derive(Clone)]
 struct Note {
     kind: ToastKind,
     title: String,
@@ -99,6 +117,14 @@ struct State {
     new_issue_priority: Priority,
     autopilot: bool,
     require_review: bool,
+    releases: Vec<Release>,
+    release_sort: Option<(String, TableSortDir)>,
+    release_selected: HashSet<String>,
+    snippet_copy: CodeBlockCopy,
+    chat_draft: TextEdit,
+    chat_state: ComposerState,
+    chat_reply_until: Option<f64>,
+    messages: Vec<Message>,
     palette_open: bool,
     palette: CommandState,
     toasts: ToastStack<Note>,
@@ -154,6 +180,29 @@ impl Default for State {
             new_issue_priority: Priority::Normal,
             autopilot: true,
             require_review: false,
+            releases: vec![
+                Release { id: "r1", version: "v0.4.2", environment: "Production", status: "Successful", duration: "11s" },
+                Release { id: "r2", version: "v0.4.1", environment: "Production", status: "Superseded", duration: "14s" },
+                Release { id: "r3", version: "v0.4.0-rc2", environment: "Staging", status: "Successful", duration: "9s" },
+                Release { id: "r4", version: "v0.4.0-rc1", environment: "Staging", status: "Failed", duration: "4s" },
+                Release { id: "r5", version: "v0.3.9", environment: "Production", status: "Successful", duration: "12s" },
+            ],
+            release_sort: None,
+            release_selected: HashSet::new(),
+            snippet_copy: CodeBlockCopy::default(),
+            chat_draft: TextEdit::new(""),
+            chat_state: ComposerState::Idle,
+            chat_reply_until: None,
+            messages: vec![
+                Message {
+                    role: "You",
+                    body: "Summarize what is blocking v0.4.3.".into(),
+                },
+                Message {
+                    role: "Assistant",
+                    body: "Two high-priority issues remain open: #101 (dark-mode contrast on metric panels) and #103 (v0.2 release notes draft).".into(),
+                },
+            ],
             palette_open: false,
             palette: CommandState::default(),
             toasts: ToastStack::default(),
@@ -164,6 +213,8 @@ impl Default for State {
 const SCENES: &[Scene] = &[
     ("overview", |s| s.page = "overview".into()),
     ("issues", |s| s.page = "issues".into()),
+    ("releases", |s| s.page = "releases".into()),
+    ("assistant", |s| s.page = "assistant".into()),
     ("settings", |s| s.page = "settings".into()),
     ("new_issue", |s| {
         s.page = "issues".into();
@@ -206,7 +257,20 @@ fn on_key(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
 }
 
 fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
-    toast_tick(&mut s.toasts, now, tx)
+    let mut changed = toast_tick(&mut s.toasts, now, tx) | s.snippet_copy.poll(now);
+    if let Some(due) = s.chat_reply_until
+        && now >= due
+    {
+        s.chat_reply_until = None;
+        s.chat_state = ComposerState::Idle;
+        let open = s.issues.iter().filter(|i| !i.done).count();
+        s.messages.push(Message {
+            role: "Assistant",
+            body: format!("Checked the workspace: {open} open issue(s) remain in the current cycle."),
+        });
+        changed = true;
+    }
+    changed
 }
 
 fn commands(dark: bool, neutral: bool, collapsed: bool) -> Vec<CommandGroup> {
@@ -214,6 +278,8 @@ fn commands(dark: bool, neutral: bool, collapsed: bool) -> Vec<CommandGroup> {
         CommandGroup::new("Navigate")
             .item(CommandItem::new("go-overview", "Go to Overview").icon(&icons::HOUSE))
             .item(CommandItem::new("go-issues", "Go to Issues").icon(&icons::TARGET))
+            .item(CommandItem::new("go-releases", "Go to Releases").icon(&icons::ROCKET))
+            .item(CommandItem::new("go-assistant", "Go to Assistant").icon(&icons::SPARKLES))
             .item(CommandItem::new("go-settings", "Go to Settings").icon(&icons::SETTINGS)),
         CommandGroup::new("Actions")
             .separated()
@@ -263,6 +329,8 @@ fn sidebar(s: &State, t: &Theme, dark: bool, layer: &mut Vec<El>) -> El {
             SidebarGroup::new()
                 .item(SidebarItem::new("overview", "Overview").icon(&icons::HOUSE))
                 .item(SidebarItem::new("issues", "Issues").icon(&icons::TARGET).badge(open_count))
+                .item(SidebarItem::new("releases", "Releases").icon(&icons::ROCKET))
+                .item(SidebarItem::new("assistant", "Assistant").icon(&icons::SPARKLES))
                 .item(SidebarItem::new("settings", "Settings").icon(&icons::SETTINGS)),
         )
         .action("New issue", &icons::PLUS)
@@ -488,6 +556,138 @@ fn issues_page(s: &State, t: &Theme) -> El {
     col().w_full().gap(16.0).child(toolbar).child(Card::new("Issues").child(list_body).build(t))
 }
 
+const RELEASE_SNIPPET: &str = r#"[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "005541800a84cd0500f839e85770a32425f3f0e0" }
+notra-ui-rune = { git = "https://github.com/lassejlv/notra-ui-rune" }"#;
+
+fn releases_page(s: &State, t: &Theme, layer: &mut Vec<El>) -> El {
+    let mut rows = s.releases.clone();
+    if let Some((col_id, dir)) = &s.release_sort {
+        rows.sort_by(|a, b| {
+            let ord = match col_id.as_str() {
+                "version" => a.version.cmp(b.version),
+                "environment" => a.environment.cmp(b.environment),
+                "status" => a.status.cmp(b.status),
+                _ => a.id.cmp(b.id),
+            };
+            if *dir == TableSortDir::Descending { ord.reverse() } else { ord }
+        });
+    }
+
+    let table = DataTable::new("releases-table", &rows)
+        .row_id(|r: &Release| r.id.to_owned())
+        .column(DataTableColumn::text("version", "Version", |r: &Release| r.version.to_owned()).sortable(true))
+        .column(
+            DataTableColumn::text("environment", "Environment", |r: &Release| r.environment.to_owned())
+                .width(TableWidth::Px(140.0))
+                .sortable(true),
+        )
+        .column(
+            DataTableColumn::new("status", "Status", |r: &Release, t: &Theme| {
+                let variant = match r.status {
+                    "Successful" => BadgeVariant::Success,
+                    "Failed" => BadgeVariant::Destructive,
+                    _ => BadgeVariant::Default,
+                };
+                Badge::status(r.status).variant(variant).build(t)
+            })
+            .width(TableWidth::Px(140.0))
+            .sortable(true),
+        )
+        .column(
+            DataTableColumn::text("duration", "Duration", |r: &Release| r.duration.to_owned())
+                .end()
+                .width(TableWidth::Px(96.0)),
+        )
+        .sort(s.release_sort.as_ref().map(|(id, dir)| (id.as_str(), *dir)))
+        .on_sort(|s: &mut State, col_id: &str, next| {
+            s.release_sort = next.map(|dir| (col_id.to_owned(), dir));
+        })
+        .selection(&s.release_selected)
+        .on_select(|s: &mut State, id: &str, on: bool| {
+            if on {
+                s.release_selected.insert(id.to_owned());
+            } else {
+                s.release_selected.remove(id);
+            }
+        })
+        .on_select_all(|s: &mut State, on: bool| {
+            if on {
+                s.release_selected = s.releases.iter().map(|r| r.id.to_owned()).collect();
+            } else {
+                s.release_selected.clear();
+            }
+        })
+        .build(t, layer);
+
+    let snippet = CodeBlock::new("release-deps", RELEASE_SNIPPET)
+        .filename("Cargo.toml")
+        .copied(s.snippet_copy.copied())
+        .on_copy(|s: &mut State, tx: &mut Tx| {
+            s.snippet_copy.start(tx);
+            notify(s, ToastKind::Success, "Copied Cargo.toml snippet", None, tx);
+        })
+        .build(t);
+
+    col().w_full().gap(20.0).child(table).child(snippet)
+}
+
+fn assistant_page(s: &State, t: &Theme) -> El {
+    let mut feed = col().w_full().gap(12.0);
+    for (i, msg) in s.messages.iter().enumerate() {
+        let is_user = msg.role == "You";
+        let card = col()
+            .key(format!("msg-{i}"))
+            .w_full()
+            .padding(14.0)
+            .gap(6.0)
+            .radius(12.0)
+            .fill(if is_user { t.c.muted } else { t.c.panel })
+            .border(1.0, t.c.border)
+            .child(text(msg.role).font(medium(t.ty.xs)).color(t.c.muted_foreground))
+            .child(text(&msg.body).font(t.ty.sm).color(t.c.foreground).wrap());
+        feed = feed.child(card);
+    }
+
+    if s.chat_state == ComposerState::Streaming {
+        feed = feed.child(
+            row()
+                .key("thinking")
+                .gap(10.0)
+                .center_y()
+                .px(4.0)
+                .child(AgentSpinner::new().active(true).build(t))
+                .child(Shimmer::new("Checking workspace status…").build(t)),
+        );
+    }
+
+    let composer = Composer::new(&s.chat_draft)
+        .state(s.chat_state)
+        .placeholder("Ask about issues, releases, or themes…")
+        .tool(Composer::tool_button("Auto").trailing_icon(&icons::CHEVRON_DOWN).build(t))
+        .on_edit(|s: &mut State| &mut s.chat_draft)
+        .on_send(|s: &mut State, tx: &mut Tx| {
+            let prompt = s.chat_draft.text.trim().to_owned();
+            if prompt.is_empty() {
+                return;
+            }
+            s.chat_draft.clear();
+            s.messages.push(Message { role: "You", body: prompt });
+            s.chat_state = ComposerState::Streaming;
+            let due = tx.clock() + 1.8;
+            s.chat_reply_until = Some(due);
+            tx.wake_at(due);
+        })
+        .on_stop(|s: &mut State, _tx: &mut Tx| {
+            s.chat_reply_until = None;
+            s.chat_state = ComposerState::Idle;
+        })
+        .build(t)
+        .key("assistant-composer");
+
+    col().w_full().max_w(680.0).gap(16.0).child(feed).child(composer)
+}
+
 fn settings_page(s: &State, t: &Theme, dark: bool) -> El {
     let general = Card::new("Workspace")
         .child(
@@ -667,6 +867,8 @@ fn overlays(s: &State, t: &Theme, dark: bool, layer: &mut Vec<El>) {
             match id {
                 "go-overview" => s.page = "overview".into(),
                 "go-issues" => s.page = "issues".into(),
+                "go-releases" => s.page = "releases".into(),
+                "go-assistant" => s.page = "assistant".into(),
                 "go-settings" => s.page = "settings".into(),
                 "new-issue" => s.new_issue_open = true,
                 "toggle-dark" => s.dark_override = Some(!dark),
@@ -699,6 +901,8 @@ fn overlays(s: &State, t: &Theme, dark: bool, layer: &mut Vec<El>) {
 fn page_title(page: &str) -> &'static str {
     match page {
         "issues" => "Issues",
+        "releases" => "Releases",
+        "assistant" => "Assistant",
         "settings" => "Settings",
         _ => "Overview",
     }
@@ -714,6 +918,8 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
     let lights = cx.titlebar_inset() > 0.0;
     let body = match s.page.as_str() {
         "issues" => issues_page(s, &t),
+        "releases" => releases_page(s, &t, &mut layer),
+        "assistant" => assistant_page(s, &t),
         "settings" => settings_page(s, &t, dark),
         _ => overview_page(s, &t),
     };

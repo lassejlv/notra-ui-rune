@@ -98,6 +98,18 @@ fn pin_edit<F: for<'a> Fn(StateAccess<'a>) -> &'a mut TextEdit + 'static>(f: F) 
     f
 }
 
+/// A searchable dropdown picker supporting single or multiple selection.
+///
+/// ```
+/// use notra_ui::{Combobox, ComboboxItem, ComboboxState, Theme};
+///
+/// struct App { combo: ComboboxState }
+/// let t = Theme::notra(false);
+/// let state = ComboboxState::default();
+/// let mut layer = Vec::new();
+/// let items = [ComboboxItem::new("rust", "Rust"), ComboboxItem::new("ts", "TypeScript")];
+/// let _el = Combobox::new("lang", &state, items, |s: &mut App| &mut s.combo).build(&t, &mut layer);
+/// ```
 #[must_use]
 pub struct Combobox {
     key: String,

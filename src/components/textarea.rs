@@ -20,6 +20,16 @@ pub(crate) fn growing(editor: El, line: f32, min: usize, max: usize) -> El {
         .child(editor)
 }
 
+/// A multi-line text field that grows with its content up to a row limit.
+///
+/// ```
+/// use notra_ui::{Textarea, Theme};
+/// use rune::TextEdit;
+///
+/// let t = Theme::notra(false);
+/// let edit = TextEdit::new("");
+/// let _el = Textarea::new(&edit).placeholder("Write a note…").build(&t);
+/// ```
 #[must_use]
 pub struct Textarea {
     edit: TextEdit,

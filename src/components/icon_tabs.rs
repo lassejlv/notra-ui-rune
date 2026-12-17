@@ -48,6 +48,17 @@ type Wire = Box<dyn FnOnce(headless::Segmented) -> headless::Segmented>;
 
 /// The tab list. The app owns the active tab and draws its content: pass the active id and
 /// store the new one in `on_select`.
+/// A segmented tab bar with icons and a sliding active indicator.
+///
+/// ```
+/// use notra_ui::{IconTabs, IconTabsTab, Theme, icons};
+///
+/// let t = Theme::notra(false);
+/// let _el = IconTabs::new("view")
+///     .tab(IconTabsTab::new("home", "Home", &icons::HOUSE))
+///     .selected("home")
+///     .build(&t);
+/// ```
 #[must_use]
 pub struct IconTabs {
     key: String,

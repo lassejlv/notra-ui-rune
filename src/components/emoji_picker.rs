@@ -503,6 +503,16 @@ fn round_button(t: &Theme, side: f32, content: El) -> El {
         .child(content)
 }
 
+/// A categorized emoji picker with search and skin-tone selection.
+///
+/// ```
+/// use notra_ui::{EmojiPicker, EmojiPickerState, Theme};
+///
+/// struct App { picker: EmojiPickerState }
+/// let t = Theme::notra(false);
+/// let state = EmojiPickerState::default();
+/// let _el = EmojiPicker::new("emoji", &state, |s: &mut App| &mut s.picker).build(&t);
+/// ```
 #[must_use]
 pub struct EmojiPicker {
     key: String,

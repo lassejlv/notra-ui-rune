@@ -79,6 +79,14 @@ pub(crate) fn badge_neutral(t: &Theme) -> Color {
     if t.dark { t.c.foreground.alpha(0.1) } else { t.c.secondary }
 }
 
+/// A compact status pill or tag.
+///
+/// ```
+/// use notra_ui::{Badge, BadgeVariant, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = Badge::status("Active").variant(BadgeVariant::Success).build(&t);
+/// ```
 #[must_use]
 pub struct Badge {
     label: String,

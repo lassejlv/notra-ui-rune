@@ -12,6 +12,14 @@ const GATE: Cycle = Cycle { period: 1.0, phase: 0.0, stops: &[(0.0, 1.0), (1.0, 
 /// The highlight crosses at a constant speed once every 1.7 seconds, as Notra's does, and is
 /// wholly off the text when the loop restarts, so there is no visible seam however short the
 /// label. Under Reduce Motion, and when [`Shimmer::paused`], the text is plain.
+/// Animated shimmering status text for active agent or loading states.
+///
+/// ```
+/// use notra_ui::{Shimmer, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = Shimmer::new("Thinking…").build(&t);
+/// ```
 #[must_use]
 pub struct Shimmer {
     label: String,

@@ -28,6 +28,14 @@ impl SwitchSize {
 }
 
 /// A switch. The app owns the state: pass `checked` and flip it in `on_toggle`.
+/// An immediate on/off toggle switch.
+///
+/// ```
+/// use notra_ui::{Switch, Theme};
+///
+/// let t = Theme::notra(false);
+/// let _el = Switch::new(true).label("Autopilot").build(&t);
+/// ```
 #[must_use]
 pub struct Switch {
     checked: bool,
