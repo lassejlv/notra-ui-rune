@@ -81,12 +81,14 @@ not part of this crate.
 
 Components read only the theme, so the palette is the app's and the anatomy is Notra's.
 
-## Gallery
+## Examples
 
-`examples/gallery` shows every component on a page of its own.
+`examples/gallery` shows every component on a page of its own, and `examples/workbench` is a small
+multi-page desktop app (sidebar, metrics, issues, settings, command palette, dialogs and toasts).
 
 ```sh
-cargo run --example gallery                                            # the window
+cargo run --example gallery                                            # the component gallery
+cargo run --example workbench                                          # the multi-page example app
 cargo run --example gallery -- --list-scenes
 cargo run --example gallery -- --snap out/button.png --scene button --theme dark --scale 2
 cargo run --example gallery -- --snap out/button.png --scene button --neutral
